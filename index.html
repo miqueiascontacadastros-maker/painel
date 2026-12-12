@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de produção</title>
+</head>
+<body style="font:16px sans-serif;padding:16px;background:#111;color:#ddd">
+Carregando o painel…
+<script>
+/* Página mínima do painel no celular (GitHub Pages).
+   Não tem dado nenhum: busca a tela no Apps Script do painel (?modo=tela) sem cookies,
+   e a tela pede o PIN e busca os dados (?pin=) do mesmo endereço.
+   Assim funciona em navegador com várias contas Google (o link do Google quebra com /u/1/).
+   Fonte: .claude/skills/manhwa-sync/painel_producao/github_pages/index.html */
+(function () {
+  var URL_APP = "https://script.google.com/macros/s/AKfycbxXrBSaTUnU7FZumcUWBJinx3FB2TBGZiir9BCeZwubn3GYcs0iU7wGNISdNVxN2FvWXw/exec";
+  fetch(URL_APP + "?modo=tela&t=" + Date.now(), { credentials: "omit", cache: "no-store" })
+    .then(function (r) { return r.text(); })
+    .then(function (html) {
+      if (html.indexOf("<html") < 0) throw new Error(html.slice(0, 120) || "resposta vazia");
+      html = html.replace("</head>", "<script>window.PAINEL_EMBUTIDO=true;window.PAINEL_REMOTO=" +
+        JSON.stringify(URL_APP) + ";<\/script></head>");
+      document.open(); document.write(html); document.close();
+    })
+    .catch(function (e) {
+      document.body.textContent = "Não consegui carregar o painel (" + e.message + "). Tente de novo em instantes.";
+    });
+})();
+</script>
+</body>
+</html>
